@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,687 +5,314 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
 <title>Puzzle Chess — Chess Training</title>
-
 <style>
-:root {
-  --bg:#101827;
-  --panel:#1d2b40;
-  --panel2:#101b2c;
-  --gold:#dfb65d;
-  --goldLight:#f4d48b;
-  --text:#f5f3ed;
-  --muted:#a3afc0;
-  --green:#236b4b;
-  --red:#873f42;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  min-height:100vh;
-  background:radial-gradient(ellipse at top,#24334a,#101827 65%);
-  color:var(--text);
-  font-family:Arial,Segoe UI,sans-serif;
-}
-button,select {font:inherit}
-.container {
-  width:min(100% - 28px,1050px);
-  margin:auto;
-  padding-bottom:30px;
-}
-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:22px 0;
-  margin-bottom:25px;
-  border-bottom:1px solid #ffffff18;
-}
-.brand {
-  color:var(--gold);
-  font-size:27px;
-  font-weight:900;
-  letter-spacing:2px;
-}
-.brand span {color:white}
-.tagline {font-size:13px;color:var(--muted);margin-top:5px}
-.header-label {
-  border:1px solid #dfb65d55;
-  color:var(--goldLight);
-  padding:9px 13px;
-  border-radius:30px;
-  font-size:11px;
-  letter-spacing:1px;
-}
-main {
-  display:grid;
-  grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);
-  gap:20px;
-  align-items:start;
-}
-.card {
-  background:linear-gradient(145deg,#202f45,#192538);
-  border:1px solid #ffffff14;
-  border-radius:17px;
-  padding:20px;
-  box-shadow:0 12px 35px #0003;
-}
-.topline {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:17px;
-}
-.gold {color:var(--gold)}
-.muted {color:var(--muted)}
-.small {font-size:13px}
-.difficulty {
-  color:var(--goldLight);
-  background:#dfb65d20;
-  border:1px solid #dfb65d55;
-  border-radius:30px;
-  padding:7px 12px;
-  font-size:11px;
-}
-h2 {font-size:19px;margin:0 0 16px}
-h3 {font-size:17px;margin:0 0 13px}
-#status {
-  background:#101827;
-  border:1px solid #ffffff14;
-  border-radius:9px;
-  padding:12px;
-  min-height:45px;
-  margin-bottom:16px;
-  font-size:14px;
-  line-height:1.5;
-  color:#ead8ad;
-}
-#status.success {background:#174b36;color:#b3f0c9}
-#status.wrong {background:#552c34;color:#ffc1c4}
-.board-frame {
-  width:min(100%,560px);
-  aspect-ratio:1;
-  padding:7px;
-  margin:auto;
-  border-radius:10px;
-  background:linear-gradient(135deg,#e9c979,#987239);
-  overflow:hidden;
-  box-shadow:0 10px 28px #0005;
-}
-#board {
-  width:100%;
-  height:100%;
-  display:grid;
-  grid-template-columns:repeat(8,minmax(0,1fr));
-  grid-template-rows:repeat(8,minmax(0,1fr));
-  overflow:hidden;
-  border-radius:4px;
-}
-.square {
-  min-width:0;
-  min-height:0;
-  width:100%;
-  height:100%;
-  border:0;
-  padding:0;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  position:relative;
-  cursor:pointer;
-  font-size:clamp(25px,6.5vw,54px);
-  font-family:"DejaVu Sans","Segoe UI Symbol",serif;
-  line-height:1;
-  -webkit-tap-highlight-color:transparent;
-}
-.light {background:#f0e9df}
-.dark {background:#b68b65}
-.white-piece {
-  color:#fff;
-  -webkit-text-stroke:1px #292929;
-}
-.black-piece {
-  color:#171717;
-  -webkit-text-stroke:.5px #eee;
-}
-.selected {background:#e2c34c!important}
-.target::after {
-  content:"";
-  position:absolute;
-  width:24%;
-  height:24%;
-  border-radius:50%;
-  background:#236b4b;
-  opacity:.8;
-}
-.capture::after {
-  content:"";
-  position:absolute;
-  inset:5%;
-  border:5px solid #236b4b;
-  border-radius:50%;
-}
-.actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  margin-top:17px;
-}
-.btn {
-  flex:1;
-  min-width:100px;
-  padding:12px 9px;
-  border-radius:9px;
-  border:1px solid #dfb65d55;
-  background:#27364b;
-  color:var(--goldLight);
-  font-weight:bold;
-  font-size:13px;
-  cursor:pointer;
-}
-.btn.primary {
-  color:#172033;
-  background:linear-gradient(135deg,#f0ce80,#c89a42);
-  border:0;
-}
-.btn:hover {filter:brightness(1.12)}
-.btn:disabled {opacity:.4;cursor:not-allowed}
-.selector {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin-bottom:18px;
-}
-.selector select {
-  width:100%;
-  padding:11px;
-  background:#101b2c;
-  color:white;
-  border:1px solid #dfb65d55;
-  border-radius:8px;
-  outline:none;
-}
-.side-card {margin-bottom:15px}
-.stat {
-  display:flex;
-  justify-content:space-between;
-  padding:11px 0;
-  border-bottom:1px solid #ffffff15;
-  font-size:14px;
-}
-.stat strong {color:var(--gold)}
-#history {line-height:1.8;color:var(--goldLight);word-break:break-word}
-.nav-buttons {display:flex;gap:8px;margin-top:12px}
-.nav-buttons .btn {min-width:0}
-.progress-track {
-  width:100%;
-  height:9px;
-  border-radius:20px;
-  background:#101827;
-  overflow:hidden;
-  margin-top:10px;
-}
-#progress {
-  width:0;
-  height:100%;
-  background:linear-gradient(90deg,#b68b65,#f0ce80);
-  transition:width .3s;
-}
-.help {
-  font-size:13px;
-  color:#d5c6a7;
-  line-height:1.8;
-}
-footer {
-  text-align:center;
-  border-top:1px solid #ffffff18;
-  margin-top:28px;
-  padding:22px;
-  font-size:12px;
-  color:var(--muted);
-  letter-spacing:1px;
-}
-@media(max-width:720px) {
-  .container {width:min(100% - 20px,520px)}
-  main {grid-template-columns:1fr;gap:14px}
-  .card {padding:15px}
-  header {margin-bottom:17px}
-  .brand {font-size:21px}
-  .side-area {display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .side-area .card {margin:0}
-}
-@media(max-width:390px) {
-  .header-label {font-size:9px;padding:7px}
-  .btn {font-size:11px;min-width:85px}
-}
+:root{--bg:#101827;--panel:#1d2b40;--panel2:#101b2c;--gold:#dfb65d;--goldLight:#f4d48b;--text:#f5f3ed;--muted:#a3afc0;--green:#236b4b;--red:#873f42}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#24334a,#101827 65%);color:var(--text);font-family:Arial,Segoe UI,sans-serif}
+button,select{font:inherit}
+.container{width:min(100% - 28px,1050px);margin:auto;padding-bottom:30px}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;margin-bottom:25px;border-bottom:1px solid #ffffff18}
+.brand{color:var(--gold);font-size:27px;font-weight:900;letter-spacing:2px}.brand span{color:white}
+.tagline{font-size:13px;color:var(--muted);margin-top:5px}
+.header-label{border:1px solid #dfb65d55;color:var(--goldLight);padding:9px 13px;border-radius:30px;font-size:11px;letter-spacing:1px}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);gap:20px;align-items:start}
+.card{background:linear-gradient(145deg,#202f45,#192538);border:1px solid #ffffff14;border-radius:17px;padding:20px;box-shadow:0 12px 35px #0003}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.gold{color:var(--gold)}.muted{color:var(--muted)}.small{font-size:13px}
+.difficulty{color:var(--goldLight);background:#dfb65d20;border:1px solid #dfb65d55;border-radius:30px;padding:7px 12px;font-size:11px}
+h2{font-size:19px;margin:0 0 16px}h3{font-size:17px;margin:0 0 13px}
+#status{background:#101827;border:1px solid #ffffff14;border-radius:9px;padding:12px;min-height:45px;margin-bottom:16px;font-size:14px;line-height:1.5;color:#ead8ad}
+#status.success{background:#174b36;color:#b3f0c9}#status.wrong{background:#552c34;color:#ffc1c4}
+#status.error{background:#552c34;color:#ffc1c4}
+.board-frame{width:min(100%,560px);aspect-ratio:1;padding:7px;margin:auto;border-radius:10px;background:linear-gradient(135deg,#e9c979,#987239);overflow:hidden;box-shadow:0 10px 28px #0005}
+#board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));overflow:hidden;border-radius:4px}
+.square{min-width:0;min-height:0;width:100%;height:100%;border:0;padding:0;display:flex;justify-content:center;align-items:center;position:relative;cursor:pointer;font-size:clamp(25px,6.5vw,54px);font-family:"DejaVu Sans","Segoe UI Symbol",serif;line-height:1;-webkit-tap-highlight-color:transparent}
+.light{background:#f0e9df}.dark{background:#b68b65}
+.white-piece{color:#fff;-webkit-text-stroke:1px #292929;text-shadow:0 2px 2px #0008}
+.black-piece{color:#171717;-webkit-text-stroke:.5px #eee;text-shadow:0 1px 1px #fff7}
+.selected{background:#e2c34c!important}
+.target:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#236b4b;opacity:.8}
+.capture:after{content:"";position:absolute;inset:5%;border:5px solid #236b4b;border-radius:50%}
+.last-from{box-shadow:inset 0 0 0 4px #e4c25d}.last-to{box-shadow:inset 0 0 0 4px #e4c25d}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.btn{flex:1;min-width:100px;padding:12px 9px;border-radius:9px;border:1px solid #dfb65d55;background:#27364b;color:var(--goldLight);font-weight:bold;font-size:13px;cursor:pointer}
+.btn.primary{color:#172033;background:linear-gradient(135deg,#f0ce80,#c89a42);border:0}
+.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.selector select{width:100%;padding:11px;background:#101b2c;color:white;border:1px solid #dfb65d55;border-radius:8px;outline:none}
+.side-card{margin-bottom:15px}.stat{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff15;font-size:14px}
+.stat strong{color:var(--gold)}#history{line-height:1.8;color:var(--goldLight);word-break:break-word}
+.nav-buttons{display:flex;gap:8px;margin-top:12px}.nav-buttons .btn{min-width:0}
+.progress-track{width:100%;height:9px;border-radius:20px;background:#101827;overflow:hidden;margin-top:10px}
+#progress{width:0;height:100%;background:linear-gradient(90deg,#b68b65,#f0ce80);transition:width .3s}
+.help{font-size:13px;color:#d5c6a7;line-height:1.8}
+.meta-line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:-5px 0 12px;color:var(--muted);font-size:12px}
+.source-link{color:var(--goldLight);text-decoration:none}.source-link:hover{text-decoration:underline}
+footer{text-align:center;border-top:1px solid #ffffff18;margin-top:28px;padding:22px;font-size:12px;color:var(--muted);letter-spacing:1px}
+@media(max-width:720px){.container{width:min(100% - 20px,520px)}main{grid-template-columns:1fr;gap:14px}.card{padding:15px}header{margin-bottom:17px}.brand{font-size:21px}.side-area{display:grid;grid-template-columns:1fr 1fr;gap:10px}.side-area .card{margin:0}}
+@media(max-width:430px){.selector{grid-template-columns:1fr}.side-area{grid-template-columns:1fr 1fr}.header-label{font-size:9px;padding:7px}.btn{font-size:11px;min-width:85px;padding:11px 6px}}
 </style>
 </head>
-
 <body>
 <div class="container">
-
 <header>
-  <div>
-    <div class="brand">♟ PUZZLE <span>CHESS</span></div>
-    <div class="tagline">Train your mind. Master the game.</div>
-  </div>
+  <div><div class="brand">♟ PUZZLE <span>CHESS</span></div><div class="tagline">Train your mind. Master the game.</div></div>
   <div class="header-label">CHESS TRAINING</div>
 </header>
-
 <main>
 <section class="card">
-
   <div class="selector">
-    <select id="puzzleSelect" aria-label="Select puzzle"></select>
+    <select id="puzzleSelect" aria-label="Select puzzle"><option>Loading puzzles…</option></select>
     <select id="levelSelect" aria-label="Difficulty">
-      <option value="ALL">All levels</option>
-      <option value="BEGINNER">Beginner</option>
+      <option value="ALL">All levels</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option>
     </select>
   </div>
-
-  <div class="topline">
-    <strong class="gold" id="puzzleNumber">PUZZLE #001</strong>
-    <span class="difficulty" id="difficulty">★ BEGINNER</span>
-  </div>
-
-  <h2>White to move — Find checkmate!</h2>
-
-  <div id="status" role="status" aria-live="polite">
-    Find the winning move. Good luck!
-  </div>
-
-  <div class="board-frame">
-    <div id="board"></div>
-  </div>
-
+  <div class="topline"><strong class="gold" id="puzzleNumber">PUZZLE #001</strong><span class="difficulty" id="difficulty">LOADING</span></div>
+  <h2 id="puzzleTitle">Find the best move.</h2>
+  <div id="status" role="status" aria-live="polite">Loading the puzzle database…</div>
+  <div class="meta-line"><span id="ratingLabel">Rating: —</span><span id="sideLabel">Your side: —</span></div>
+  <div class="board-frame"><div id="board" aria-label="Chess board"></div></div>
   <div class="actions">
-    <button class="btn" id="hint">💡 Hint</button>
-    <button class="btn" id="answer">♛ Solution</button>
-    <button class="btn primary" id="restart">↻ Restart</button>
+    <button class="btn" id="hint">💡 Hint</button><button class="btn" id="answer">♛ Solution</button><button class="btn primary" id="restart">↻ Restart</button>
   </div>
-
   <div class="nav-buttons">
-    <button class="btn" id="previous">← Previous</button>
-    <button class="btn primary" id="next">Next Puzzle →</button>
-    <button class="btn" id="random">🎲 Random</button>
+    <button class="btn" id="previous">← Previous</button><button class="btn primary" id="next">Next Puzzle →</button><button class="btn" id="random">🎲 Random</button>
   </div>
 </section>
-
 <aside class="side-area">
-
-  <section class="card side-card">
-    <h3>Puzzle Stats</h3>
-    <div class="stat"><span class="muted">Difficulty</span><strong id="statLevel">Beginner</strong></div>
+  <section class="card side-card"><h3>Puzzle Stats</h3>
+    <div class="stat"><span class="muted">Difficulty</span><strong id="statLevel">—</strong></div>
     <div class="stat"><span class="muted">Your result</span><strong id="result">Not solved</strong></div>
     <div class="stat"><span class="muted">Moves played</span><strong id="moveCount">0</strong></div>
     <div class="stat"><span class="muted">Total score</span><strong id="score">0</strong></div>
   </section>
-
-  <section class="card side-card">
-    <h3>Progress</h3>
-    <div class="stat">
-      <span class="muted">Solved puzzles</span>
-      <strong id="solvedCount">0 / 10</strong>
-    </div>
-    <div class="progress-track"><div id="progress"></div></div>
+  <section class="card side-card"><h3>Progress</h3>
+    <div class="stat"><span class="muted">Solved puzzles</span><strong id="solvedCount">0 / 30</strong></div><div class="progress-track"><div id="progress"></div></div>
   </section>
-
-  <section class="card side-card">
-    <h3>Move History</h3>
-    <div id="history" class="small">No moves yet.</div>
-  </section>
-
-  <section class="card">
-    <h3>How to play</h3>
-    <p class="help">
-      1. Select a chess piece.<br>
-      2. Choose a highlighted square.<br>
-      3. Find checkmate in one move.<br>
-      4. Use Hint if you need help.
-    </p>
-  </section>
-
+  <section class="card side-card"><h3>Move History</h3><div id="history" class="small">No moves yet.</div></section>
+  <section class="card"><h3>How to play</h3><p class="help">1. The opponent's last move is played automatically.<br>2. Select one of your pieces.<br>3. Choose a highlighted square.<br>4. Find the full winning sequence. Use Hint if needed.</p></section>
 </aside>
 </main>
-
 <footer>PUZZLE CHESS · LEARN · PRACTICE · IMPROVE</footer>
 </div>
 
 <script type="module">
-import { Chess } from
-"https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 
-/* PUZZLE DATABASE
-   Ten geometric variations of a mate-in-one exercise.
-*/
+const PIECES={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
+const $=id=>document.getElementById(id);
+const boardEl=$("board");
+let allPuzzles=[], filteredPuzzles=[], currentIndex=0, puzzle=null, chess=null;
+let solverColor="w", selected=null, targets=[], expectedIndex=1, solved=false;
+let attempts=0, moveHistory=[], hintUsed=false, solutionShown=false, lastMove=null;
+const solvedIds=new Set();
+const scoreById=new Map();
 
-const transforms = [
-  ["Original",(x,y)=>[x,y]],
-  ["Mirror A",(x,y)=>[7-x,y]],
-  ["Mirror B",(x,y)=>[x,7-y]],
-  ["Rotate 180",(x,y)=>[7-x,7-y]],
-  ["Diagonal A",(x,y)=>[y,x]],
-  ["Rotate 90",(x,y)=>[7-y,x]],
-  ["Rotate 270",(x,y)=>[y,7-x]],
-  ["Diagonal B",(x,y)=>[7-y,7-x]],
-  ["Original II",(x,y)=>[x,y]],
-  ["Mirror A II",(x,y)=>[7-x,y]]
-];
-
-function coordinates(square) {
-  return [
-    square.charCodeAt(0)-97,
-    Number(square[1])-1
-  ];
+function setStatus(text,type=""){ $("status").textContent=text; $("status").className=type; }
+function colorName(c){return c==="w"?"White":"Black";}
+function levelName(l){return l==="Easy"?"Easy":l==="Medium"?"Medium":"Hard";}
+function uciToMove(uci){return {from:uci.slice(0,2),to:uci.slice(2,4),...(uci.length>4?{promotion:uci[4]}:{})};}
+function safeGame(fen){try{return new Chess(fen);}catch(e){return null;}}
+function validatePuzzle(p){
+  if(!p || !p.fen || !Array.isArray(p.moves) || p.moves.length<2) return false;
+  const game=safeGame(p.fen); if(!game) return false;
+  try{
+    for(const uci of p.moves){const m=game.move(uciToMove(uci));if(!m)return false;}
+    return true;
+  }catch(e){return false;}
 }
-
-function squareName(x,y) {
-  return "abcdefgh"[x] + (y+1);
-}
-
-function makePuzzle(transform,index) {
-  const [name,fn] = transform;
-
-  const original = [
-    {square:"h8",color:"b",type:"k"},
-    {square:"f6",color:"w",type:"k"},
-    {square:"g6",color:"w",type:"q"}
-  ];
-
-  const pieces = original.map(piece => {
-    const [x,y] = coordinates(piece.square);
-    const [nx,ny] = fn(x,y);
-    return {
-      ...piece,
-      square:squareName(nx,ny)
-    };
-  });
-
-  const [fx,fy] = fn(6,5);
-  const [tx,ty] = fn(6,6);
-
-  const solution = {
-    from:squareName(fx,fy),
-    to:squareName(tx,ty)
-  };
-
-  const grid = Array.from(
-    {length:8},
-    () => Array(8).fill(null)
-  );
-
-  pieces.forEach(piece => {
-    const [x,y] = coordinates(piece.square);
-    const letter = piece.type;
-    grid[y][x] = piece.color === "w"
-      ? letter.toUpperCase()
-      : letter;
-  });
-
-  const rows = [];
-
-  for(let y=7;y>=0;y--) {
-    let row="";
-    let empty=0;
-
-    for(let x=0;x<8;x++) {
-      if(grid[y][x] === null) {
-        empty++;
-      } else {
-        if(empty) row+=empty;
-        empty=0;
-        row+=grid[y][x];
-      }
+function flattenDatabase(data){
+  const result=[];
+  for(const level of ["Easy","Medium","Hard"]){
+    const list=data?.levels?.[level];
+    if(!Array.isArray(list)) throw new Error("Missing "+level+" puzzle list in puzzles.json");
+    for(const item of list){
+      if(validatePuzzle(item)) result.push({...item,level});
+      else console.warn("Skipped invalid puzzle:",item?.id);
     }
-
-    if(empty) row+=empty;
-    rows.push(row);
   }
-
-  const fen=rows.join("/")+" w - - 0 1";
-
-  return {
-    name,
-    fen,
-    solution,
-    difficulty:"BEGINNER"
-  };
+  if(!result.length) throw new Error("No valid puzzles found in puzzles.json");
+  return result;
 }
-
-const puzzles=transforms.map(makePuzzle);
-
-/* Verify every stored solution */
-puzzles.forEach((p,i)=>{
-  const test=new Chess(p.fen);
-  const move=test.move(p.solution);
-
-  if(!move || !test.isCheckmate()) {
-    throw new Error("Puzzle "+(i+1)+" failed validation.");
-  }
-});
-
-const glyphs={
-  wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",
-  bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"
-};
-
-let chess;
-let current=0;
-let selected=null;
-let targets=[];
-let solved=false;
-let attempts=0;
-let moveHistory=[];
-let hintUsed=false;
-let solutionShown=false;
-
-const board=document.getElementById("board");
-const status=document.getElementById("status");
-const historyBox=document.getElementById("history");
-const puzzleSelect=document.getElementById("puzzleSelect");
-
-const solvedSet=new Set();
-
-function setStatus(message,type="") {
-  status.textContent=message;
-  status.className=type;
+function updateFilterOptions(){
+  const level=$("levelSelect").value;
+  filteredPuzzles=level==="ALL"?allPuzzles:allPuzzles.filter(p=>p.level===level);
+  if(!filteredPuzzles.length){setStatus("No puzzles available for this level.","error");return;}
+  currentIndex=Math.min(currentIndex,filteredPuzzles.length-1);
+  populatePuzzleSelect();
+  loadPuzzle(currentIndex);
 }
-
-function updateStats() {
-  document.getElementById("puzzleNumber").textContent=
-    "PUZZLE #"+String(current+1).padStart(3,"0");
-
-  document.getElementById("difficulty").textContent=
-    "★ "+puzzles[current].difficulty;
-
-  document.getElementById("statLevel").textContent="Beginner";
-  document.getElementById("result").textContent=
-    solved ? (solutionShown?"Solution shown":"Solved!") : "Not solved";
-
-  document.getElementById("moveCount").textContent=attempts;
-  document.getElementById("score").textContent=solvedSet.size*10;
-  document.getElementById("solvedCount").textContent=
-    solvedSet.size+" / "+puzzles.length;
-
-  document.getElementById("progress").style.width=
-    (solvedSet.size/puzzles.length*100)+"%";
-
-  puzzleSelect.value=String(current);
-
-  document.getElementById("previous").disabled=current===0;
-  document.getElementById("next").disabled=current===puzzles.length-1;
+function populatePuzzleSelect(){
+  const select=$("puzzleSelect");select.innerHTML="";
+  filteredPuzzles.forEach((p,i)=>{
+    const opt=document.createElement("option");
+    opt.value=String(i);opt.textContent=`${p.level} · ${String(i+1).padStart(2,"0")} · ${p.id}`;
+    select.appendChild(opt);
+  });
 }
-
-function render() {
-  board.innerHTML="";
-  const squares=chess.board();
-
-  squares.forEach((rank,r)=>{
-    rank.forEach((piece,c)=>{
-      const square="abcdefgh"[c]+(8-r);
+function boardOrder(){
+  const files=solverColor==="w"?"abcdefgh":"hgfedcba";
+  const ranks=solverColor==="w"?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8];
+  return {files,ranks};
+}
+function render(){
+  boardEl.innerHTML="";
+  const {files,ranks}=boardOrder();
+  const grid=chess.board();
+  ranks.forEach((rank,ri)=>{
+    [...files].forEach((file,fi)=>{
+      const square=file+rank;
+      const piece=chess.get(square);
       const cell=document.createElement("button");
-
       cell.type="button";
-      cell.className="square "+((r+c)%2?"dark":"light");
-
-      if(selected===square) cell.classList.add("selected");
-
-      if(targets.includes(square)) {
-        cell.classList.add(piece?"capture":"target");
-      }
-
-      if(piece) {
-        cell.textContent=glyphs[piece.color+piece.type];
-        cell.classList.add(
-          piece.color==="w"?"white-piece":"black-piece"
-        );
-      }
-
-      cell.setAttribute("aria-label",square);
+      const boardRow=8-rank, boardCol=file.charCodeAt(0)-97;
+      cell.className="square "+((boardRow+boardCol)%2===0?"light":"dark");
+      if(selected===square)cell.classList.add("selected");
+      if(targets.includes(square))cell.classList.add(piece?"capture":"target");
+      if(lastMove?.from===square)cell.classList.add("last-from");
+      if(lastMove?.to===square)cell.classList.add("last-to");
+      if(piece){cell.textContent=PIECES[piece.color+piece.type];cell.classList.add(piece.color==="w"?"white-piece":"black-piece");}
+      cell.setAttribute("aria-label",square+(piece?`, ${piece.color==="w"?"white":"black"} ${piece.type}`:""));
       cell.addEventListener("click",()=>clickSquare(square));
-      board.appendChild(cell);
+      boardEl.appendChild(cell);
     });
   });
-
-  historyBox.textContent=moveHistory.length
-    ?moveHistory.join(" · ")
-    :"No moves yet.";
-
+  $("history").textContent=moveHistory.length?moveHistory.join("  "):"No moves yet.";
   updateStats();
 }
-
-function clickSquare(square) {
-  if(solved) return;
-
-  if(selected && targets.includes(square)) {
+function updateStats(){
+  $("puzzleNumber").textContent=`PUZZLE #${String(currentIndex+1).padStart(3,"0")}`;
+  $("difficulty").textContent=`★ ${puzzle?.level?.toUpperCase()||"—"}`;
+  $("statLevel").textContent=puzzle?.level||"—";
+  $("result").textContent=solved?(solutionShown?"Solution shown":"Solved!"):"Not solved";
+  $("moveCount").textContent=attempts;
+  $("score").textContent=[...scoreById.values()].reduce((a,b)=>a+b,0);
+  $("solvedCount").textContent=`${solvedIds.size} / ${allPuzzles.length}`;
+  $("progress").style.width=(allPuzzles.length?solvedIds.size/allPuzzles.length*100:0)+"%";
+  $("puzzleSelect").value=String(currentIndex);
+  $("previous").disabled=currentIndex===0;
+  $("next").disabled=currentIndex>=filteredPuzzles.length-1;
+  $("ratingLabel").textContent=`Rating: ${puzzle?.rating??"—"}`;
+  $("sideLabel").textContent=`Your side: ${puzzle?colorName(solverColor):"—"}`;
+}
+function loadPuzzle(index){
+  if(!filteredPuzzles.length)return;
+  currentIndex=Math.max(0,Math.min(index,filteredPuzzles.length-1));
+  puzzle=filteredPuzzles[currentIndex];
+  chess=new Chess(puzzle.fen);
+  solverColor=chess.turn()==="w"?"b":"w";
+  selected=null;targets=[];solved=false;attempts=0;moveHistory=[];hintUsed=false;solutionShown=false;lastMove=null;
+  expectedIndex=1;
+  $("puzzleTitle").textContent=`${colorName(solverColor)} to move — Find the best continuation!`;
+  // Lichess FEN is the position immediately before the opponent's last move.
+  // Play moves[0] automatically; the user must find moves[1], then the opponent reply, etc.
+  try{
+    const first=chess.move(uciToMove(puzzle.moves[0]));
+    if(!first)throw new Error("Opponent's setup move is illegal.");
+    moveHistory.push("… "+first.san);
+    lastMove={from:first.from,to:first.to};
+  }catch(e){setStatus("This puzzle could not be started: "+e.message,"error");render();return;}
+  setStatus(`${colorName(solverColor)} to move. Find the best move!`);
+  render();
+}
+function clickSquare(square){
+  if(!puzzle||solved)return;
+  if(selected && targets.includes(square)){
     attempts++;
-
-    const move=chess.move({
-      from:selected,
-      to:square,
-      promotion:"q"
-    });
-
-    selected=null;
-    targets=[];
-
-    if(move) {
-      const answer=puzzles[current].solution;
-      const correct=
-        move.from===answer.from &&
-        move.to===answer.to &&
-        chess.isCheckmate();
-
-      if(correct) {
-        solved=true;
-        moveHistory.push(move.san);
-        solvedSet.add(current);
-        setStatus("Excellent! Puzzle solved! ♛","success");
-      } else {
-        chess.undo();
-        setStatus("Legal move, but not the winning move. Try again!","wrong");
-      }
+    const attempted={from:selected,to:square};
+    const expected=uciToMove(puzzle.moves[expectedIndex]);
+    let move=null;
+    try{move=chess.move({...attempted,promotion:expected.promotion||"q"});}catch(e){}
+    selected=null;targets=[];
+    if(!move){setStatus("That move is not legal. Try another move.","wrong");render();return;}
+    if(move.from!==expected.from||move.to!==expected.to||(expected.promotion&&move.promotion!==expected.promotion)){
+      chess.undo();setStatus("That is a legal move, but not the puzzle solution. Try again.","wrong");render();return;
     }
-
-    render();
-    return;
+    moveHistory.push(`${Math.ceil((expectedIndex)/2)}. ${move.san}`);
+    lastMove={from:move.from,to:move.to};
+    expectedIndex++;
+    if(expectedIndex>=puzzle.moves.length){
+      finishPuzzle(false);return;
+    }
+    // The opponent's reply is the next move in the Lichess solution.
+    try{
+      const reply=chess.move(uciToMove(puzzle.moves[expectedIndex]));
+      if(!reply)throw new Error("Opponent reply is illegal.");
+      moveHistory.push("… "+reply.san);
+      lastMove={from:reply.from,to:reply.to};
+      expectedIndex++;
+    }catch(e){setStatus("Puzzle line error: "+e.message,"error");render();return;}
+    if(expectedIndex>=puzzle.moves.length){finishPuzzle(false);return;}
+    setStatus("Correct! Find the next move in the combination.","success");
+    render();return;
   }
-
   const piece=chess.get(square);
-
-  if(piece && piece.color===chess.turn()) {
+  if(piece&&piece.color===solverColor){
     selected=square;
-    targets=chess.moves({
-      square,
-      verbose:true
-    }).map(move=>move.to);
-
-    setStatus("Choose a highlighted destination.");
-  } else {
-    selected=null;
-    targets=[];
-  }
-
+    targets=chess.moves({square,verbose:true}).map(m=>m.to);
+    setStatus("Choose one of the highlighted legal squares.");
+  }else{selected=null;targets=[];}
   render();
 }
-
-function loadPuzzle(index) {
-  current=Math.max(0,Math.min(index,puzzles.length-1));
-  chess=new Chess(puzzles[current].fen);
-  selected=null;
-  targets=[];
-  solved=false;
-  attempts=0;
-  hintUsed=false;
-  solutionShown=false;
-  moveHistory=[];
-
-  setStatus("Find the winning move. Good luck!");
+function finishPuzzle(fromSolution){
+  solved=true;solutionShown=fromSolution;
+  solvedIds.add(puzzle.id);
+  const points=puzzle.level==="Easy"?10:puzzle.level==="Medium"?20:30;
+  if(!scoreById.has(puzzle.id))scoreById.set(puzzle.id,fromSolution?0:points);
+  setStatus(fromSolution?"Solution displayed. Review the move sequence.":"Excellent! Puzzle solved! ♛","success");
   render();
 }
-
-function showSolution() {
-  if(solved) return;
-
-  const answer=puzzles[current].solution;
-  const move=chess.move(answer);
-
-  if(move) {
-    solved=true;
-    solutionShown=true;
-    moveHistory.push(move.san);
-    solvedSet.add(current);
-    setStatus("Solution: "+move.san+" — Checkmate!","success");
-    render();
-  }
-}
-
-document.getElementById("hint").onclick=()=>{
-  if(solved) return;
-
+function showHint(){
+  if(!puzzle||solved)return;
   hintUsed=true;
-  setStatus("Hint: Move your queen to deliver checkmate.");
-};
-
-document.getElementById("answer").onclick=showSolution;
-
-document.getElementById("restart").onclick=()=>{
-  loadPuzzle(current);
-};
-
-document.getElementById("next").onclick=()=>{
-  if(current<puzzles.length-1) loadPuzzle(current+1);
-};
-
-document.getElementById("previous").onclick=()=>{
-  if(current>0) loadPuzzle(current-1);
-};
-
-document.getElementById("random").onclick=()=>{
-  const choices=puzzles.map((p,i)=>i).filter(i=>i!==current);
-  const next=choices[Math.floor(Math.random()*choices.length)];
-  loadPuzzle(next);
-};
-
-puzzleSelect.addEventListener("change",()=>{
-  loadPuzzle(Number(puzzleSelect.value));
-});
-
-puzzles.forEach((p,i)=>{
-  const option=document.createElement("option");
-  option.value=i;
-  option.textContent="Puzzle #"+String(i+1).padStart(3,"0");
-  puzzleSelect.appendChild(option);
-});
-
-document.getElementById("levelSelect").addEventListener("change",e=>{
-  if(e.target.value==="BEGINNER") {
-    loadPuzzle(0);
-  } else {
-    loadPuzzle(0);
+  const next=uciToMove(puzzle.moves[expectedIndex]);
+  setStatus(`Hint: Find a move with the piece on ${next.from}.`);
+  selected=next.from;
+  targets=chess.moves({square:next.from,verbose:true}).map(m=>m.to);
+  render();
+}
+function showSolution(){
+  if(!puzzle||solved)return;
+  solutionShown=true;
+  while(expectedIndex<puzzle.moves.length){
+    const move=chess.move(uciToMove(puzzle.moves[expectedIndex]));
+    if(!move){setStatus("Could not display the remaining solution line.","error");render();return;}
+    moveHistory.push(move.san);
+    lastMove={from:move.from,to:move.to};
+    expectedIndex++;
   }
+  finishPuzzle(true);
+}
+function restart(){loadPuzzle(currentIndex);}
+$("hint").addEventListener("click",showHint);
+$("answer").addEventListener("click",showSolution);
+$("restart").addEventListener("click",restart);
+$("next").addEventListener("click",()=>loadPuzzle(currentIndex+1));
+$("previous").addEventListener("click",()=>loadPuzzle(currentIndex-1));
+$("random").addEventListener("click",()=>{
+  if(filteredPuzzles.length<2)return;
+  let n=currentIndex;while(n===currentIndex)n=Math.floor(Math.random()*filteredPuzzles.length);
+  loadPuzzle(n);
 });
+$("puzzleSelect").addEventListener("change",e=>loadPuzzle(Number(e.target.value)));
+$("levelSelect").addEventListener("change",updateFilterOptions);
 
-loadPuzzle(0);
+async function init(){
+  try{
+    const response=await fetch("./puzzles.json");
+    if(!response.ok)throw new Error(`Could not load puzzles.json (HTTP ${response.status}).`);
+    const data=await response.json();
+    allPuzzles=flattenDatabase(data);
+    filteredPuzzles=allPuzzles;
+    populatePuzzleSelect();
+    loadPuzzle(0);
+  }catch(error){
+    console.error(error);
+    setStatus("Database loading failed. Run this site using the local server instructions below. Details: "+error.message,"error");
+    $("puzzleTitle").textContent="Puzzle database could not be loaded";
+  }
+}
+init();
 </script>
 </body>
 </html>
